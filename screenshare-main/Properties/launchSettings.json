@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "SeamlessSwitcher (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "SeamlessSwitcher (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

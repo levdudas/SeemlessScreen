@@ -1,0 +1,16 @@
+EnumWindows
+GetWindowText
+GetWindowTextLength
+IsWindowVisible
+IsIconic
+GetWindowThreadProcessId
+SetWindowDisplayAffinity
+RegisterHotKey
+UnregisterHotKey
+WDA_EXCLUDEFROMCAPTURE
+WDA_NONE
+MOD_ALT
+MOD_CONTROL
+MOD_SHIFT
+MOD_WIN
+WM_HOTKEY

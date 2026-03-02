@@ -1,0 +1,166 @@
+<Window
+    x:Class="SeamlessSwitcher.FloatingControlWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:SeamlessSwitcher"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Title="Switcher">
+
+    <Grid Background="Transparent" KeyDown="Grid_KeyDown">
+        <Grid.Resources>
+            <DataTemplate x:Key="WindowTileTemplate" x:DataType="local:WindowInfo">
+                <Grid x:Name="TileContainer" Width="260" Height="195" Margin="8"
+                      Background="{ThemeResource ControlFillColorDefaultBrush}" CornerRadius="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Thumbnail area -->
+                    <Border x:Name="ThumbnailPlaceholder" Margin="5"
+                            BorderBrush="Transparent" BorderThickness="0" CornerRadius="6" />
+
+                    <!-- Sharing badge (top-right corner of thumbnail area) -->
+                    <Border x:Name="SharingBadge"
+                            Grid.Row="0"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="0,8,8,0"
+                            Padding="6,2"
+                            CornerRadius="4"
+                            Visibility="Collapsed">
+                        <Border.Background>
+                            <SolidColorBrush Color="{ThemeResource SystemAccentColor}" />
+                        </Border.Background>
+                        <TextBlock Text="Sharing" FontSize="11" Foreground="White" />
+                    </Border>
+
+                    <!-- Info row -->
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10,8,10,10">
+                        <Image Source="{x:Bind Icon}" Width="20" Height="20" Margin="0,0,8,0"
+                               VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Title}" FontSize="13" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" MaxWidth="195" />
+                            <TextBlock Text="{x:Bind ProcessName}" FontSize="11"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextTrimming="CharacterEllipsis" MaxWidth="195" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Highlight border overlay (2px accent border, controlled from code-behind) -->
+                    <Border x:Name="HighlightBorder"
+                            Grid.RowSpan="2"
+                            BorderThickness="2"
+                            BorderBrush="Transparent"
+                            CornerRadius="8"
+                            IsHitTestVisible="False" />
+                </Grid>
+            </DataTemplate>
+        </Grid.Resources>
+
+        <Border Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+                CornerRadius="8"
+                Padding="16"
+                PointerPressed="TitleBar_PointerPressed"
+                PointerMoved="TitleBar_PointerMoved"
+                PointerReleased="TitleBar_PointerReleased"
+                PointerCanceled="TitleBar_PointerCanceled"
+                PointerCaptureLost="TitleBar_PointerCaptureLost">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                
+                <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="StatusTextBlock"
+                               Grid.Column="0"
+                               Text="Not sharing"
+                               FontSize="13"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               VerticalAlignment="Center" />
+
+                    <Button x:Name="CloseButton"
+                            Grid.Column="1"
+                            Click="CloseButton_Click"
+                            Width="32" Height="32"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            AutomationProperties.Name="Close"
+                            VerticalAlignment="Center">
+                        <Button.Resources>
+                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{ThemeResource ControlFillColorSecondary}" />
+                            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{ThemeResource ControlFillColorTertiary}" />
+                        </Button.Resources>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE711;" FontSize="12" />
+                    </Button>
+
+                </Grid>
+
+                <GridView x:Name="WindowList"
+                          Grid.Row="1"
+                          IsItemClickEnabled="True"
+                          ItemClick="WindowList_ItemClick"
+                          SelectionMode="None"
+                          ContainerContentChanging="WindowList_ContainerContentChanging"
+                          ItemTemplate="{StaticResource WindowTileTemplate}" />
+
+                <Grid Grid.Row="2" Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ToggleButton x:Name="ActiveWindowModeButton" Grid.Column="0"
+                                  Click="ActiveWindowModeButton_Click"
+                                  AutomationProperties.Name="Active Window Mode"
+                                  CornerRadius="8" Padding="20,10" FontSize="15" FontWeight="SemiBold"
+                                  Content="Active Window Mode">
+                        <ToggleButton.Resources>
+                            <SolidColorBrush x:Key="ToggleButtonBackground" Color="{ThemeResource SystemAccentColor}" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource SystemAccentColorDark1}" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="{ThemeResource SystemAccentColorLight1}" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="{ThemeResource SystemAccentColorDark2}" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource SystemAccentColorLight1}" />
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource SystemAccentColorDark2}" />
+                            <SolidColorBrush x:Key="ToggleButtonForeground" Color="White" />
+                            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="White" />
+                            <SolidColorBrush x:Key="ToggleButtonForegroundPointerOver" Color="White" />
+                            <SolidColorBrush x:Key="ToggleButtonForegroundPressed" Color="White" />
+                            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="White" />
+                            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="White" />
+                        </ToggleButton.Resources>
+                    </ToggleButton>
+
+                    <Button x:Name="StopSharingButton" Grid.Column="2"
+                            Click="StopSharingButton_Click"
+                            Content="Stop Sharing"
+                            AutomationProperties.Name="Stop Sharing"
+                            Foreground="White" CornerRadius="8" Padding="20,10"
+                            FontSize="15" FontWeight="SemiBold">
+                        <Button.Resources>
+                            <SolidColorBrush x:Key="ButtonBackground" Color="#C42B1C" />
+                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#D5362A" />
+                            <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#A82518" />
+                            <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+                            <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                            <SolidColorBrush x:Key="ButtonForegroundPressed" Color="White" />
+                        </Button.Resources>
+                    </Button>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
